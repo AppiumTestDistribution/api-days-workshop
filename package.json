@@ -2,9 +2,9 @@
   "name": "mcp-server",
   "version": "1.0.0",
   "description": "A simple MCP server",
-  "main": "mcp.js",
+  "main": "dist/mcp.js",
   "scripts": {
-    "build": "tsc",
+    "build": "tsc && cpx \"resources/**/*\" dist/resources",
     "start": "node dist/mcp.js",
     "start:stdio": "node dist/mcp.js --stdio"
   },
@@ -22,6 +22,7 @@
   "devDependencies": {
     "@types/express": "^5.0.3",
     "@types/node": "^24.7.0",
+    "cpx": "^1.5.0",
     "typescript": "^5.9.3"
   }
 }

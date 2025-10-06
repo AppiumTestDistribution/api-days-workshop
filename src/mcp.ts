@@ -5,7 +5,12 @@ import {
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import express from "express";
+import * as fs from "fs/promises";
+import * as path from "path";
+import { fileURLToPath } from "url";
 import { z } from "zod";
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 class DemoServer {
   private server: McpServer;
@@ -53,6 +58,55 @@ class DemoServer {
           },
         ],
       })
+    );
+
+    // Add a resource to read documents
+    this.server.registerResource(
+      "document",
+      new ResourceTemplate("document://{fileName}", { list: undefined }),
+      {
+        title: "Document Reader",
+        description: "Read documents from the resources/documents directory",
+      },
+      async (uri, { fileName }) => {
+        if (typeof fileName !== "string") {
+          return {
+            contents: [
+              {
+                uri: uri.href,
+                text: "File name must be a string.",
+              },
+            ],
+          };
+        }
+        try {
+          const filePath = path.join(
+            __dirname,
+            "..",
+            "resources",
+            "documents",
+            fileName
+          );
+          const content = await fs.readFile(filePath, "utf-8");
+          return {
+            contents: [
+              {
+                uri: uri.href,
+                text: content,
+              },
+            ],
+          };
+        } catch (error) {
+          return {
+            contents: [
+              {
+                uri: uri.href,
+                text: `Error reading document: ${(error as Error).message}`,
+              },
+            ],
+          };
+        }
+      }
     );
   }
 
