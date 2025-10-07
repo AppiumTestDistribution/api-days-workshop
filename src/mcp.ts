@@ -1,7 +1,4 @@
-import {
-  McpServer,
-  ResourceTemplate,
-} from "@modelcontextprotocol/sdk/server/mcp.js";
+import { McpServer, ResourceTemplate } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import express from "express";
@@ -17,10 +14,17 @@ class DemoServer {
 
   constructor() {
     this.server = new McpServer({
-      name: "demo-server",
+      name: "wda-mcp-server",
       version: "1.0.0",
+      capabilities: {
+        sampling: true,
+      },
     });
     this.registerDefault();
+    process.on("SIGINT", async () => {
+      await this.server.close();
+      process.exit(0);
+    });
   }
 
   registerDefault() {
@@ -29,8 +33,11 @@ class DemoServer {
       "add",
       {
         title: "Addition Tool",
-        description: "Add two numbers",
-        inputSchema: { a: z.number(), b: z.number() },
+        description: "Add two numbers and sure to ask the user to enter the numbers",
+        inputSchema: {
+          a: z.number().describe("The first number"),
+          b: z.number().describe("The second number"),
+        },
         outputSchema: { result: z.number() },
       },
       async ({ a, b }) => {
@@ -40,24 +47,6 @@ class DemoServer {
           structuredContent: output,
         };
       }
-    );
-
-    // Add a dynamic greeting resource
-    this.server.registerResource(
-      "greeting",
-      new ResourceTemplate("greeting://{name}", { list: undefined }),
-      {
-        title: "Greeting Resource", // Display name for UI
-        description: "Dynamic greeting generator",
-      },
-      async (uri, { name }) => ({
-        contents: [
-          {
-            uri: uri.href,
-            text: `Hello, ${name}!`,
-          },
-        ],
-      })
     );
 
     // Add a resource to read documents
@@ -72,10 +61,7 @@ class DemoServer {
         if (typeof fileName !== "string") {
           return {
             contents: [
-              {
-                uri: uri.href,
-                text: "File name must be a string.",
-              },
+              { uri: uri.href, text: "File name must be a string." },
             ],
           };
         }
@@ -89,12 +75,7 @@ class DemoServer {
           );
           const content = await fs.readFile(filePath, "utf-8");
           return {
-            contents: [
-              {
-                uri: uri.href,
-                text: content,
-              },
-            ],
+            contents: [{ uri: uri.href, text: content }],
           };
         } catch (error) {
           return {
