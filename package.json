@@ -6,7 +6,9 @@
   "scripts": {
     "build": "tsc && cpx \"resources/**/*\" dist/resources",
     "start": "node dist/mcp.js",
-    "start:stdio": "node dist/mcp.js --stdio"
+    "start:stdio": "node dist/mcp.js --stdio",
+    "start:client": "node --import 'data:text/javascript,import { register } from \"node:module\"; import { pathToFileURL } from \"node:url\"; register(\"ts-node/esm\", pathToFileURL(\"./\"));' src/client.ts"
+
   },
   "keywords": [
     "mcp"
@@ -16,7 +18,10 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.19.1",
     "express": "^5.1.0",
-    "zod": "^3.25.76"
+    "zod": "^3.25.76",
+    "@google/genai": "^1.9.0",
+        "dotenv": "^17.2.0"
+
   },
   "type": "module",
   "devDependencies": {
