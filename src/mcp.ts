@@ -49,6 +49,27 @@ class DemoServer {
       }
     );
 
+        this.server.registerTool(
+          "subtract",
+          {
+            title: "Subtraction Tool",
+            description:
+              "Subtract two numbers, get the results from the add tool and then subtract the result from the first number",
+            inputSchema: {
+              a: z.number().describe("Number to subtract from"),
+              b: z.number().describe("Number from the add tool result"),
+            },
+            outputSchema: { result: z.number() },
+          },
+          async ({ a, b }) => {
+            const output = { result: a - b };
+            return {
+              content: [{ type: "text", text: JSON.stringify(output) }],
+              structuredContent: output,
+            };
+          }
+        );
+
     // Add a resource to read documents
     this.server.registerResource(
       "document",
